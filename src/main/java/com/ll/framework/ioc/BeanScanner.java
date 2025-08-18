@@ -2,7 +2,6 @@ package com.ll.framework.ioc;
 
 import com.ll.framework.ioc.annotations.Component;
 import com.ll.standard.util.Ut;
-import lombok.Getter;
 import lombok.SneakyThrows;
 import org.reflections.Reflections;
 
@@ -11,9 +10,7 @@ import java.util.*;
 
 public class BeanScanner {
     Reflections reflections;
-    @Getter
     Map<String, Class<?>> recipes;
-    @Getter
     Map<String, Object> beans;
 
     public BeanScanner(String basePackage) {
@@ -34,15 +31,15 @@ public class BeanScanner {
     }
 
     public List<String> getFieldNameList(Class<?> clazz) throws Exception {
-        List<String> classList = new ArrayList<>(){};
+        List<String> fieldList = new ArrayList<>(){};
         Field[] fields = clazz.getDeclaredFields();
         for (Field field : fields) {
             field.setAccessible(true);
             if (!recipes.containsKey(field.getName())) throw new Exception("사용자 코드 내에 빈이 아닌 필드를 선언하였습니다.");
-            classList.add(field.getName());
+            fieldList.add(field.getName());
         }
 
-        return classList;
+        return fieldList;
     }
 
     public List<Class<?>> getFieldClassList(List<String> fieldNameList) throws Exception {
