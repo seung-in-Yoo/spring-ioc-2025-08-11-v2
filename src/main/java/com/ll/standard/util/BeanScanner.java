@@ -1,9 +1,6 @@
 package com.ll.standard.util;
 
 import com.ll.framework.ioc.annotations.Component;
-import com.ll.framework.ioc.annotations.Configuration;
-import com.ll.framework.ioc.annotations.Repository;
-import com.ll.framework.ioc.annotations.Service;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import org.reflections.Reflections;
@@ -23,13 +20,7 @@ public class BeanScanner {
         recipes= new HashMap<String, Class<?>>();
         beans = new HashMap<String, Object>();
 
-        Set<Class<?>> repos = reflections.getTypesAnnotatedWith(Repository.class);
-        Set<Class<?>> services = reflections.getTypesAnnotatedWith(Service.class);
-        Set<Class<?>> confs = reflections.getTypesAnnotatedWith(Configuration.class);
         Set<Class<?>> comps = reflections.getTypesAnnotatedWith(Component.class);
-        addRecipe(repos, recipes);
-        addRecipe(services, recipes);
-        addRecipe(confs, recipes);
         addRecipe(comps, recipes);
     }
 
