@@ -34,7 +34,7 @@ public class BeanScanner {
 
     public void addRecipe(Set<Class<?>> classes, Map<String, Class<?>> recipe) {
         for (Class<?> clazz : classes) {
-            recipe.put(clazz.getSimpleName().toUpperCase(), clazz);
+            recipe.put(Ut.str.lcfirst(clazz.getSimpleName()), clazz);
         }
     }
 
@@ -43,8 +43,8 @@ public class BeanScanner {
         Field[] fields = clazz.getDeclaredFields();
         for (Field field : fields) {
             field.setAccessible(true);
-            if (!recipes.containsKey(field.getName().toUpperCase())) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
-            classList.add(field.getName().toUpperCase());
+            if (!recipes.containsKey(field.getName())) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
+            classList.add(field.getName());
         }
 
         return classList;
@@ -53,15 +53,14 @@ public class BeanScanner {
     public List<Class<?>> getFieldClassList(List<String> fieldNameList) throws Exception {
         List<Class<?>> classList = new ArrayList<>(){};
         for (String name : fieldNameList) {
-            if (!recipes.containsKey(name.toUpperCase())) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
-            classList.add(recipes.get(name.toUpperCase()));
+            if (!recipes.containsKey(name)) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
+            classList.add(recipes.get(name));
         }
 
         return classList;
     }
 
     public Object genBean(String beanName) throws Exception {
-        beanName = beanName.toUpperCase();
 
         if (beans.containsKey(beanName)) return beans.get(beanName);
         if (!recipes.containsKey(beanName)) return null;
