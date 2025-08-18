@@ -1,0 +1,74 @@
+package com.ll.framework.ioc;
+
+import com.ll.framework.ioc.annotations.Component;
+import com.ll.standard.util.Ut;
+import lombok.SneakyThrows;
+import org.reflections.Reflections;
+
+import java.lang.reflect.Field;
+import java.util.*;
+
+public class BeanScanner {
+    Reflections reflections;
+    Map<String, Class<?>> recipes;
+    Map<String, Object> beans;
+
+    public BeanScanner(String basePackage) {
+        reflections = new Reflections(basePackage); // 패키지 루트
+        recipes= new HashMap<String, Class<?>>();
+        beans = new HashMap<String, Object>();
+    }
+
+    public void init() {
+        Set<Class<?>> comps = reflections.getTypesAnnotatedWith(Component.class);
+        addRecipe(comps, recipes);
+    }
+
+    public void addRecipe(Set<Class<?>> classes, Map<String, Class<?>> recipe) {
+        for (Class<?> clazz : classes) {
+            recipe.put(Ut.str.lcfirst(clazz.getSimpleName()), clazz);
+        }
+    }
+
+    public List<String> getFieldNameList(Class<?> clazz) throws Exception {
+        List<String> fieldList = new ArrayList<>(){};
+        Field[] fields = clazz.getDeclaredFields();
+        for (Field field : fields) {
+            field.setAccessible(true);
+            if (!recipes.containsKey(field.getName())) throw new Exception("사용자 코드 내에 빈이 아닌 필드를 선언하였습니다.");
+            fieldList.add(field.getName());
+        }
+
+        return fieldList;
+    }
+
+    public List<Class<?>> getFieldClassList(List<String> fieldNameList) throws Exception {
+        List<Class<?>> classList = new ArrayList<>(){};
+        for (String name : fieldNameList) {
+            if (!recipes.containsKey(name)) throw new Exception("사용자 코드 내에 빈이 아닌 필드를 선언하였습니다.");
+            classList.add(recipes.get(name));
+        }
+
+        return classList;
+    }
+
+    @SneakyThrows
+    public Object genBean(String beanName) {
+
+        if (beans.containsKey(beanName)) return beans.get(beanName);
+        if (!recipes.containsKey(beanName)) throw new RuntimeException("Bean 이름을 다시 확인해주세요.");
+
+        Class<?> clazz = recipes.get(beanName);
+
+        List<String> fieldNameList = getFieldNameList(clazz);
+        List<Class<?>> fieldClasses = getFieldClassList(fieldNameList);
+        Class<?>[] fieldClassArray = fieldClasses.toArray(Class<?>[]::new);
+
+        Object[] obs = fieldNameList.stream().map(this::genBean).toArray();
+
+        clazz.getDeclaredConstructor(fieldClassArray).setAccessible(true);
+        Object ob = clazz.getDeclaredConstructor(fieldClassArray).newInstance(obs);
+        beans.put(beanName, ob);
+        return ob;
+    }
+}
