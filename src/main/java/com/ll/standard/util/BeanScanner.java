@@ -5,6 +5,7 @@ import com.ll.framework.ioc.annotations.Configuration;
 import com.ll.framework.ioc.annotations.Repository;
 import com.ll.framework.ioc.annotations.Service;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import org.reflections.Reflections;
 
 import java.lang.reflect.Field;
@@ -43,7 +44,7 @@ public class BeanScanner {
         Field[] fields = clazz.getDeclaredFields();
         for (Field field : fields) {
             field.setAccessible(true);
-            if (!recipes.containsKey(field.getName())) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
+            if (!recipes.containsKey(field.getName())) throw new Exception("사용자 코드 내에 빈이 아닌 필드를 선언하였습니다.");
             classList.add(field.getName());
         }
 
@@ -53,33 +54,26 @@ public class BeanScanner {
     public List<Class<?>> getFieldClassList(List<String> fieldNameList) throws Exception {
         List<Class<?>> classList = new ArrayList<>(){};
         for (String name : fieldNameList) {
-            if (!recipes.containsKey(name)) throw new Exception("빈이 아닌 필드를 선언하였습니다.");
+            if (!recipes.containsKey(name)) throw new Exception("사용자 코드 내에 빈이 아닌 필드를 선언하였습니다.");
             classList.add(recipes.get(name));
         }
 
         return classList;
     }
 
-    public Object genBean(String beanName) throws Exception {
+    @SneakyThrows
+    public Object genBean(String beanName) {
 
         if (beans.containsKey(beanName)) return beans.get(beanName);
         if (!recipes.containsKey(beanName)) return null;
 
         Class<?> clazz = recipes.get(beanName);
 
-
         List<String> fieldNameList = getFieldNameList(clazz);
         List<Class<?>> fieldClasses = getFieldClassList(fieldNameList);
         Class<?>[] fieldClassArray = fieldClasses.toArray(Class<?>[]::new);
 
-        Object[] obs = fieldNameList.stream().
-                map(name -> {
-                    try {
-                        return genBean(name);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }).toArray();
+        Object[] obs = fieldNameList.stream().map(this::genBean).toArray();
 
         clazz.getDeclaredConstructor(fieldClassArray).setAccessible(true);
         Object ob = clazz.getDeclaredConstructor(fieldClassArray).newInstance(obs);

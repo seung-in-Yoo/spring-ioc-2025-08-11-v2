@@ -18,7 +18,7 @@ public class ApplicationContext {
         try {
             return (T) beanScanner.genBean(Ut.str.lcfirst(beanName));
         } catch (Exception e) {
-            System.out.println("빈 생성/불러오기에 실패하였습니다.");
+            System.out.println("빈 생성/불러오기에 실패하였습니다. : "+e.getMessage());
             return null;
         }
     }
