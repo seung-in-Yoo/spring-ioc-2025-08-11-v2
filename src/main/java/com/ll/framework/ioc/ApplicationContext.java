@@ -1,6 +1,5 @@
 package com.ll.framework.ioc;
 
-import com.ll.standard.util.BeanScanner;
 import com.ll.standard.util.Ut;
 
 public class ApplicationContext {
@@ -11,7 +10,7 @@ public class ApplicationContext {
     }
 
     public void init() {
-
+        beanScanner.init();
     }
 
     public <T> T genBean(String beanName) {

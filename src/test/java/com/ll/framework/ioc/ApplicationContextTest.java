@@ -62,7 +62,6 @@ public class ApplicationContextTest {
         TestPostService testPostService = applicationContext
                 .genBean("testPostService");
 
-
         assertThat(testPostService).hasFieldOrPropertyWithValue(
                 "testPostRepository",
                 applicationContext.genBean("testPostRepository")

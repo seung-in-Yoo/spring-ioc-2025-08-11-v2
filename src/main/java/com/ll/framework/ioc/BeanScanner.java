@@ -1,6 +1,7 @@
-package com.ll.standard.util;
+package com.ll.framework.ioc;
 
 import com.ll.framework.ioc.annotations.Component;
+import com.ll.standard.util.Ut;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import org.reflections.Reflections;
@@ -19,7 +20,9 @@ public class BeanScanner {
         reflections = new Reflections(basePackage); // 패키지 루트
         recipes= new HashMap<String, Class<?>>();
         beans = new HashMap<String, Object>();
+    }
 
+    public void init() {
         Set<Class<?>> comps = reflections.getTypesAnnotatedWith(Component.class);
         addRecipe(comps, recipes);
     }
@@ -56,7 +59,7 @@ public class BeanScanner {
     public Object genBean(String beanName) {
 
         if (beans.containsKey(beanName)) return beans.get(beanName);
-        if (!recipes.containsKey(beanName)) return null;
+        if (!recipes.containsKey(beanName)) throw new RuntimeException("Bean 이름을 다시 확인해주세요.");
 
         Class<?> clazz = recipes.get(beanName);
 
